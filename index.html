@@ -2,49 +2,288 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lock In</title>
 <style>
-  body { font-family: -apple-system, sans-serif; background: #111; color: #fff; max-width: 480px; margin: 0 auto; padding: 20px; }
-  h1 { margin-bottom: 4px; }
-  .sub { color: #888; margin-bottom: 20px; }
-  label { display: flex; align-items: center; gap: 12px; background: #1e1e1e; padding: 14px; border-radius: 10px; margin-bottom: 10px; font-size: 18px; }
-  input[type=checkbox] { width: 24px; height: 24px; }
-  h2 { margin-top: 28px; color: #aaa; font-size: 16px; text-transform: uppercase; }
+  :root { --bg:#000; --card:#0d0d10; --navy:#3b5b8c; --navy-dark:#1c2c47; --text:#fff; --muted:#7a8394; }
+  * { box-sizing: border-box; }
+  body { font-family:-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:20px; padding-bottom:90px; }
+  .wrap { max-width:1000px; margin:0 auto; }
+  h1 { margin:0 0 2px; }
+  .sub { color:var(--muted); margin-bottom:6px; }
+  .daynav { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+  .daynav button { background:#0d0d10; color:#fff; border:1px solid #15171c; border-radius:12px; padding:8px 14px; font-size:15px; }
+  .view { display:none; } .view.active { display:block; }
+  .card { background:var(--card); border-radius:22px; padding:18px; border:1px solid #15171c; margin-bottom:14px; }
+  h2 { margin:0 0 10px; color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:1px; }
+  .two { display:grid; gap:14px; grid-template-columns:1fr; }
+  @media (min-width:800px) { .two { grid-template-columns:300px 1fr; align-items:start; } }
+  .ringbox { display:flex; flex-direction:column; align-items:center; }
+  .ring { position:relative; width:170px; height:170px; }
+  .ring svg { transform:rotate(-90deg); }
+  .ring .pct { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:36px; font-weight:700; }
+  .stats { display:flex; gap:10px; width:100%; margin-top:16px; }
+  .stat { flex:1; background:#08080a; border-radius:16px; padding:12px; text-align:center; }
+  .stat b { display:block; font-size:24px; color:var(--navy); }
+  .stat span { color:var(--muted); font-size:12px; }
+  label { display:flex; align-items:center; gap:12px; background:#08080a; padding:14px; border-radius:14px; margin-bottom:10px; font-size:18px; }
+  input[type=checkbox] { width:24px; height:24px; accent-color:var(--navy); }
+  .strip { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center; }
+  .strip div { background:#08080a; border-radius:12px; padding:8px 0; font-size:12px; color:var(--muted); }
+  .strip div b { display:block; font-size:18px; color:#fff; margin-top:2px; }
+  .strip .ok b { color:var(--navy); } .strip .rest b { color:#9aa4b6; } .strip .cur { border:1px solid var(--navy); }
+  .weeksum { margin-top:10px; font-size:15px; color:var(--muted); text-align:center; }
+  .restbtn { width:100%; padding:14px; border-radius:14px; border:1px solid var(--navy); background:var(--navy-dark); color:#fff; font-size:16px; }
+  .restbtn.on { background:var(--navy); }
+  .note { color:var(--muted); font-size:13px; margin-top:8px; }
+  .heat { display:grid; grid-template-columns:repeat(14,1fr); gap:4px; }
+  .sq { aspect-ratio:1; border-radius:4px; background:#14161b; }
+  .sq.l1 { background:#1c2c47; } .sq.l2 { background:#2b4470; } .sq.l3 { background:#3b5b8c; } .sq.l4 { background:#5b84c4; } .sq.rest { background:#2a2f3a; }
+  .day { display:flex; justify-content:space-between; align-items:center; background:#08080a; border-radius:14px; padding:14px; margin-bottom:10px; }
+  .day.now { border:1px solid var(--navy); }
+  .day b { font-size:16px; } .day span { color:var(--muted); font-size:14px; text-align:right; }
+  .statrow { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+  .big { background:var(--card); border:1px solid #15171c; border-radius:22px; padding:16px; }
+  .big span { color:var(--muted); font-size:13px; } .big b { display:block; font-size:36px; color:var(--navy); margin-top:6px; }
+  nav { position:fixed; bottom:0; left:0; right:0; display:flex; justify-content:center; gap:8px; padding:12px; background:rgba(0,0,0,.92); border-top:1px solid #15171c; }
+  nav button { background:#0d0d10; color:var(--muted); border:1px solid #15171c; border-radius:14px; padding:12px 16px; font-size:15px; }
+  nav button.on { color:#fff; background:var(--navy-dark); border-color:var(--navy); }
 </style>
 </head>
 <body>
+<div class="wrap">
   <h1>Lock In</h1>
-  <div class="sub" id="today"></div>
+  <div class="daynav">
+    <button id="prev">&lt;</button>
+    <div class="sub" id="today"></div>
+    <button id="next">&gt;</button>
+  </div>
 
-  <label><input type="checkbox" data-habit="morning"> Morning routine</label>
-  <label><input type="checkbox" data-habit="run"> Run</label>
-  <label><input type="checkbox" data-habit="breakfast"> Breakfast</label>
-  <label><input type="checkbox" data-habit="coding"> Coding (1 hour)</label>
-  <label><input type="checkbox" data-habit="lift"> Lift</label>
-  <label><input type="checkbox" data-habit="water"> Water</label>
-  <label><input type="checkbox" data-habit="journal"> Journal (2 or 3 lines)</label>
-  <label><input type="checkbox" data-habit="stretch"> Stretch (5 min)</label>
+  <div id="viewToday" class="view active">
+    <div class="two">
+      <div class="card ringbox">
+        <div class="ring">
+          <svg width="170" height="170" viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="76" fill="none" stroke="#14161b" stroke-width="16"/>
+            <circle id="arc" cx="90" cy="90" r="76" fill="none" stroke="#3b5b8c" stroke-width="16" stroke-linecap="round" stroke-dasharray="477.5" stroke-dashoffset="477.5"/>
+          </svg>
+          <div class="pct" id="pct">0%</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="streak">0</b><span>Streak</span></div>
+          <div class="stat"><b id="longest">0</b><span>Longest</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>This week</h2>
+          <div class="strip" id="strip"></div>
+          <div class="weeksum" id="weeksum"></div>
+        </div>
+        <div class="card">
+          <h2>Streak habits</h2>
+          <label><input type="checkbox" data-habit="coding"> Coding (1 hour)</label>
+          <label><input type="checkbox" data-habit="run"> Run</label>
+          <label><input type="checkbox" data-habit="breakfast"> Breakfast</label>
+          <label><input type="checkbox" data-habit="lift"> Lift</label>
+          <h2 style="margin-top:18px">Daily extras</h2>
+          <label><input type="checkbox" data-habit="water"> Water</label>
+          <label><input type="checkbox" data-habit="journal"> Journal</label>
+          <label><input type="checkbox" data-habit="hottub"> Hot tub / steam room</label>
+          <button class="restbtn" id="rest">Take a rest day</button>
+          <div class="note" id="restnote"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <h2>Bonus</h2>
-  <label><input type="checkbox" data-habit="hottub"> Hot tub / steam room</label>
+  <div id="viewRoutine" class="view">
+    <div class="card">
+      <h2>Morning routine</h2>
+      <label><input type="checkbox" data-habit="m_blinds"> Open the blinds</label>
+      <label><input type="checkbox" data-habit="m_stretch"> Stretch</label>
+      <label><input type="checkbox" data-habit="m_read"> Read</label>
+      <label><input type="checkbox" data-habit="m_bed"> Make the bed</label>
+      <label><input type="checkbox" data-habit="m_skin"> Skincare</label>
+    </div>
+    <div class="card">
+      <h2>Night routine</h2>
+      <label><input type="checkbox" data-habit="n_skin"> Skincare</label>
+      <label><input type="checkbox" data-habit="n_stretch"> Stretch (5 min)</label>
+      <label><input type="checkbox" data-habit="n_bed"> Lights out on time</label>
+    </div>
+  </div>
+
+  <div id="viewWeek" class="view">
+    <div class="card"><h2>Weekly plan</h2><div id="weekplan"></div></div>
+  </div>
+
+  <div id="viewHistory" class="view">
+    <div class="statrow">
+      <div class="big"><span>Longest streak</span><b id="longest2">0</b></div>
+      <div class="big"><span>Perfect days</span><b id="total2">0</b></div>
+    </div>
+    <div class="card"><h2>Last 14 weeks</h2><div class="heat" id="heat"></div></div>
+  </div>
+</div>
+
+<nav>
+  <button id="tabToday" class="on">Today</button>
+  <button id="tabRoutine">Routine</button>
+  <button id="tabWeek">Week</button>
+  <button id="tabHistory">History</button>
+</nav>
 
 <script>
-  var d = new Date();
-  var key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-  document.getElementById('today').textContent = d.toDateString();
+  var STREAK = ['coding','run','breakfast','lift'];
+  var EXTRAS = ['water','journal','hottub'];
+  var MORNING = ['m_blinds','m_stretch','m_read','m_bed','m_skin'];
+  var NIGHT = ['n_skin','n_stretch','n_bed'];
+  var RING = STREAK.concat(['water','journal','morning','night']);
+  var REST_PER_WEEK = 2;
+  var PLAN = [
+    ['Sunday','Lighter lift, recovery'],['Monday','Transform 5:15pm, practice 8:20pm'],
+    ['Tuesday','Transform 5:15pm, practice 8:20pm'],['Wednesday','Lift after skills at noon'],
+    ['Thursday','Practice 7am, lift after, video 6pm'],['Friday','Game day or rest'],['Saturday','Game day or rest']
+  ];
+  var DAYS = ['S','M','T','W','T','F','S'];
 
-  var saved = JSON.parse(localStorage.getItem(key) || '{}');
-  var boxes = document.querySelectorAll('input[type=checkbox]');
+  function keyFor(d) { return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
+  function load(d) { return JSON.parse(localStorage.getItem(keyFor(d)) || '{}'); }
+  function save(d, o) { localStorage.setItem(keyFor(d), JSON.stringify(o)); }
+  function count(d, list) { var s = load(d), n = 0; list.forEach(function(h){ if (s[h]) n++; }); return n; }
+  function isRest(d) { return !!load(d).rest; }
+  function isPerfect(d) { return count(d, STREAK) === STREAK.length; }
+  function weekStart(d) { var s = new Date(d); s.setHours(0,0,0,0); s.setDate(s.getDate() - s.getDay()); return s; }
+  function restsInWeek(d) {
+    var s = weekStart(d), n = 0;
+    for (var i = 0; i < 7; i++) { var x = new Date(s); x.setDate(s.getDate() + i); if (isRest(x)) n++; }
+    return n;
+  }
+  function startOfDay(d) { var x = new Date(d); x.setHours(0,0,0,0); return x; }
 
-  boxes.forEach(function (box) {
-    var name = box.dataset.habit;
-    box.checked = !!saved[name];
+  var today = startOfDay(new Date());
+  var view = new Date(today);
+
+  function streakAsOf(end) {
+    var streak = 0, d = new Date(end);
+    if (!isPerfect(d) && !isRest(d)) d.setDate(d.getDate() - 1);
+    var guard = 0;
+    while (guard++ < 2000) {
+      if (isPerfect(d)) streak++;
+      else if (!isRest(d)) break;
+      d.setDate(d.getDate() - 1);
+    }
+    return streak;
+  }
+
+  function longestAndTotal() {
+    var first = null;
+    for (var i = 0; i < localStorage.length; i++) {
+      var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(localStorage.key(i));
+      if (!m) continue;
+      var d = new Date(+m[1], +m[2]-1, +m[3]);
+      if (!first || d < first) first = d;
+    }
+    var longest = 0, run = 0, total = 0;
+    if (first) for (var x = new Date(first); x <= today; x.setDate(x.getDate() + 1)) {
+      if (isPerfect(x)) { total++; run++; if (run > longest) longest = run; }
+      else if (!isRest(x)) run = 0;
+    }
+    return { longest: longest, total: total };
+  }
+
+  function render() {
+    var saved = load(view);
+    document.querySelectorAll('input[type=checkbox]').forEach(function (b) { b.checked = !!saved[b.dataset.habit]; });
+
+    var label = view.toDateString();
+    if (+view === +today) label += ' (today)';
+    document.getElementById('today').textContent = label;
+    document.getElementById('next').style.visibility = +view >= +today ? 'hidden' : 'visible';
+
+    var done = count(view, RING);
+    document.getElementById('pct').textContent = Math.round(done / RING.length * 100) + '%';
+    document.getElementById('arc').style.strokeDashoffset = 477.5 * (1 - done / RING.length);
+
+    var st = longestAndTotal();
+    document.getElementById('streak').textContent = streakAsOf(today);
+    document.getElementById('longest').textContent = st.longest;
+    document.getElementById('longest2').textContent = st.longest;
+    document.getElementById('total2').textContent = st.total;
+
+    var strip = document.getElementById('strip'); strip.innerHTML = '';
+    var ws = weekStart(view), perfect = 0;
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(ws); d.setDate(ws.getDate() + i);
+      var c = document.createElement('div');
+      var mark = '-';
+      if (isPerfect(d)) { mark = '\u2713'; c.className = 'ok'; perfect++; }
+      else if (isRest(d)) { mark = 'R'; c.className = 'rest'; }
+      if (+d === +view) c.className += ' cur';
+      c.innerHTML = DAYS[i] + '<b>' + mark + '</b>';
+      strip.appendChild(c);
+    }
+    document.getElementById('weeksum').textContent = perfect + ' perfect, ' + restsInWeek(view) + ' rest';
+
+    var rb = document.getElementById('rest');
+    rb.className = 'restbtn' + (saved.rest ? ' on' : '');
+    rb.textContent = saved.rest ? 'Rest day (tap to undo)' : 'Take a rest day';
+    document.getElementById('restnote').textContent = restsInWeek(view) + ' of ' + REST_PER_WEEK + ' rest days used this week. Rest days pause your streak, they do not break it.';
+
+    var hs = document.getElementById('heat'); hs.innerHTML = '';
+    var start = new Date(today); start.setDate(start.getDate() - start.getDay() - 13 * 7);
+    for (var cc = 0; cc < 14; cc++) for (var r = 0; r < 7; r++) {
+      var dd = new Date(start); dd.setDate(start.getDate() + cc * 7 + r);
+      var sq = document.createElement('div');
+      var n = dd > today ? 0 : count(dd, RING);
+      var lvl = n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < RING.length ? 3 : 4;
+      sq.className = 'sq' + (isRest(dd) && dd <= today ? ' rest' : (lvl ? ' l' + lvl : ''));
+      hs.appendChild(sq);
+    }
+
+    var wp = document.getElementById('weekplan'); wp.innerHTML = '';
+    PLAN.forEach(function (p, i) {
+      var row = document.createElement('div');
+      row.className = 'day' + (i === today.getDay() ? ' now' : '');
+      row.innerHTML = '<b>' + p[0] + '</b><span>' + p[1] + '</span>';
+      wp.appendChild(row);
+    });
+  }
+
+  document.querySelectorAll('input[type=checkbox]').forEach(function (box) {
     box.addEventListener('change', function () {
-      saved[name] = box.checked;
-      localStorage.setItem(key, JSON.stringify(saved));
+      var s = load(view); s[box.dataset.habit] = box.checked;
+      if (MORNING.indexOf(box.dataset.habit) > -1) s.morning = MORNING.every(function(h){ return s[h]; });
+      if (NIGHT.indexOf(box.dataset.habit) > -1) s.night = NIGHT.every(function(h){ return s[h]; });
+      save(view, s); render();
     });
   });
+
+  document.getElementById('rest').onclick = function () {
+    var s = load(view);
+    if (s.rest) { s.rest = false; }
+    else {
+      if (restsInWeek(view) >= REST_PER_WEEK) { alert('You already used ' + REST_PER_WEEK + ' rest days this week.'); return; }
+      s.rest = true;
+    }
+    save(view, s); render();
+  };
+  document.getElementById('prev').onclick = function () { view.setDate(view.getDate() - 1); render(); };
+  document.getElementById('next').onclick = function () { if (+view < +today) { view.setDate(view.getDate() + 1); render(); } };
+
+  var views = { today:'viewToday', routine:'viewRoutine', week:'viewWeek', history:'viewHistory' };
+  var tabs = { today:'tabToday', routine:'tabRoutine', week:'tabWeek', history:'tabHistory' };
+  Object.keys(tabs).forEach(function (k) {
+    document.getElementById(tabs[k]).onclick = function () {
+      Object.keys(views).forEach(function (j) {
+        document.getElementById(views[j]).classList.toggle('active', j === k);
+        document.getElementById(tabs[j]).classList.toggle('on', j === k);
+      });
+    };
+  });
+
+  render();
 </script>
 </body>
 </html>
